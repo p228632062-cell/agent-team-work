@@ -14,7 +14,7 @@ mvn test
 
 ## 启动示例
 
-在本地 MySQL 建好示例库和应用账号，用具有建表权限的账号在该库执行 [schema.sql](src/main/resources/schema.sql)。设置实际的 `DB_PASSWORD` 后启动：
+在本地 MySQL 建好示例库和应用账号，用具有建表权限的账号在该库执行 [任务建表脚本](src/main/resources/db/schema/task.sql)。设置实际的 `DB_PASSWORD` 后启动：
 
 ```bash
 export SPRING_PROFILES_ACTIVE=local
@@ -51,7 +51,16 @@ curl -i http://localhost:8080/tasks \
 
 | 包 | 职责 |
 | --- | --- |
-| `interfaces` | HTTP 路由、请求和响应 DTO |
-| `application` | 创建和查询用例 |
-| `domain` | 任务模型、标题约束和仓储接口 |
-| `infrastructure` | MyBatis-Plus Mapper、持久化对象和仓储实现 |
+| `interfaces/http/` | `controller` 放 HTTP 入口，`request` 和 `response` 放 DTO，`converter` 放协议模型转换 |
+| `application/` | `service` 放用例编排，`command`、`query` 和 `result` 放用例模型，`converter` 放结果转换 |
+| `domain/` | `model/aggregate` 放聚合根，`model/valueobject` 放值对象，`repository` 放仓储接口，`exception` 放领域异常 |
+| `infrastructure/persistence/` | `entity` 放表行模型，`mapper` 放 MyBatis-Plus 接口，`converter` 放表行与聚合转换，`repository` 放仓储实现 |
+
+创建任务时，Controller 将请求转换为 `CreateTaskCommand`。应用层构造 `TaskTitle`，
+由 `Task.create` 分配新编号。写库前，`TaskPersistenceConverter` 将聚合转换为 `TaskRow`。
+查询时，仓储从表行恢复聚合并保留原编号，应用层将聚合转换为 `TaskResult`，
+接口层再生成 `TaskResponse`。任务术语见 [GLOSSARY.md](GLOSSARY.md)。
+
+Mapper XML 按模块放在 `src/main/resources/mapper/task/`，建表脚本在
+`src/main/resources/db/schema/`。健康检查测试位于根包，任务接口测试位于
+`src/test/java` 下对应的 `task/interfaces/http/` 包。

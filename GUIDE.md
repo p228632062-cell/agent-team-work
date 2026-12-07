@@ -37,7 +37,7 @@ mvn -s "$maven_settings" test
 
 默认运行环境使用 MySQL 和 ZooKeeper。生成的应用配置在 `src/main/resources/application.yml` 和 `application-local.yml`，测试配置在 `src/test/resources/application-test.yml`。
 
-运行任务接口前，在示例数据库执行 `src/main/resources/schema.sql`。任务 SQL 保存在
+运行任务接口前，在示例数据库执行 `src/main/resources/db/schema/task.sql`。任务 SQL 保存在
 `src/main/resources/mapper/task/TaskMapper.xml`，文件内记录每条语句的用途、参数和结果。
 
 ### 默认模式：ZooKeeper 配置中心
@@ -77,7 +77,10 @@ mvn spring-boot:run
 
 > 请读取项目的 `AGENTS.md`。参考任务的创建和查询，用 `$arch` 定义「完成任务」用例及合法的状态变化。用 `$pm` 把用例拆成一条可独立验收的 Story。
 
-根据业务能力划分模块，按需引入四层。接口层处理 HTTP 和 DTO，应用层编排用例，领域层维护聚合与业务不变量，基础设施层实现仓储并使用 MyBatis-Plus 访问 MySQL。开发时用普通 Java 类型表达领域规则，通过 JUnit 验证关键状态变化。
+先按业务能力划分模块，再按层和文件职责分包。用例编排放在 `application/service`，
+聚合根和值对象放在 `domain/model` 对应子包，表行实体放在
+`infrastructure/persistence/entity`。HTTP DTO 和模型转换器各有自己的包。
+用普通 Java 类型表达领域规则，通过 JUnit 验证关键状态变化。
 
 ## 验证与发布
 

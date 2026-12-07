@@ -3,6 +3,9 @@ spring:
     url: "jdbc:h2:mem:scaffold_health"
     username: sa
     password: ""
+  sql:
+    init:
+      schema-locations: "classpath:/db/schema/task.sql"
   cloud:
     zookeeper:
       enabled: false

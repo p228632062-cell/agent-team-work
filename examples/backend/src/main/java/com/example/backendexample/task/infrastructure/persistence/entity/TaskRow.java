@@ -1,4 +1,4 @@
-package com.example.backendexample.task.infrastructure;
+package com.example.backendexample.task.infrastructure.persistence.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;

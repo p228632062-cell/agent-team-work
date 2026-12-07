@@ -134,13 +134,17 @@ public class {application} {{
             encoding="utf-8",
         )
 
-    example_test = EXAMPLE_SOURCE / "test/java" / example_package_path / f"{EXAMPLE_APPLICATION}Test.java"
-    (tests / f"{application}Test.java").write_text(
-        example_test.read_text(encoding="utf-8")
-        .replace(EXAMPLE_PACKAGE, package)
-        .replace(EXAMPLE_APPLICATION, application),
-        encoding="utf-8",
-    )
+    example_tests = EXAMPLE_SOURCE / "test/java" / example_package_path
+    for source in sorted(example_tests.rglob("*.java")):
+        relative = source.relative_to(example_tests)
+        destination = tests / relative.with_name(relative.name.replace(EXAMPLE_APPLICATION, application))
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(
+            source.read_text(encoding="utf-8")
+            .replace(EXAMPLE_PACKAGE, package)
+            .replace(EXAMPLE_APPLICATION, application),
+            encoding="utf-8",
+        )
 
     task_mapper = Path("mapper/task/TaskMapper.xml")
     (resources / task_mapper).parent.mkdir(parents=True, exist_ok=True)
@@ -149,7 +153,10 @@ public class {application} {{
         .read_text(encoding="utf-8").replace(EXAMPLE_PACKAGE, package),
         encoding="utf-8",
     )
-    copyfile(EXAMPLE_SOURCE / "main/resources/schema.sql", resources / "schema.sql")
+    schema = Path("db/schema/task.sql")
+    (resources / schema).parent.mkdir(parents=True, exist_ok=True)
+    copyfile(EXAMPLE_SOURCE / "main/resources" / schema, resources / schema)
+    copyfile(EXAMPLE_SOURCE.parent / "GLOSSARY.md", project / "GLOSSARY.md")
 
     (resources / "application.yml").write_text(f"""spring:
   application:
@@ -177,12 +184,10 @@ spring:
     (resources / "application-local.yml").write_text(
         "spring:\n" + zookeeper_disabled, encoding="utf-8"
     )
-    (test_resources / "application-test.yml").write_text("""spring:
-  datasource:
-    url: "jdbc:h2:mem:scaffold_health"
-    username: sa
-    password: ""
-""" + zookeeper_disabled, encoding="utf-8")
+    copyfile(
+        EXAMPLE_SOURCE / "test/resources/application-test.yml",
+        test_resources / "application-test.yml",
+    )
     templates = ROOT / "templates"
     guidance = [
         (templates / scope / "AGENTS.md").read_text(encoding="utf-8").strip()
@@ -214,7 +219,7 @@ mvn test
 敏感值通过部署环境注入。
 
 启动前创建 MySQL 数据库及应用账号，用具有建表权限的账号在该库执行
-[`schema.sql`](src/main/resources/schema.sql)。本地直连 MySQL 时启用 `local` profile。
+[`db/schema/task.sql`](src/main/resources/db/schema/task.sql)。本地直连 MySQL 时启用 `local` profile。
 
 ```bash
 export SPRING_PROFILES_ACTIVE=local
@@ -235,6 +240,11 @@ mvn -s "$maven_settings" spring-boot:run
 在另一终端执行 `curl -fsS http://localhost:8080/actuator/health`。可以用
 `POST /tasks` 提交 JSON `{{"title":"Review the design"}}`，再访问返回的 `Location` 查询任务。
 如果端口已占用，使用 `SERVER_PORT=8081 mvn spring-boot:run`。
+
+任务展示按业务模块、DDD 层和文件职责分包。用例服务在 `task/application/service`，
+领域聚合和值对象在 `task/domain/model`，表行实体在
+`task/infrastructure/persistence/entity`，转换器在各层的 `converter` 包。
+业务术语见 [GLOSSARY.md](GLOSSARY.md)。
 
 从项目根目录打开 Codex，用 `$arch` 定义首个用例、`$pm` 整理验收标准、
 `$dev` 实现。项目命令见 [AGENTS.md](AGENTS.md)，协作流程见 [GUIDE.md](GUIDE.md)。

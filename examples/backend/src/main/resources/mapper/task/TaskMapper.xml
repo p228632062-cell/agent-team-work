@@ -2,17 +2,17 @@
 <!DOCTYPE mapper
     PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.example.backendexample.task.infrastructure.TaskMapper">
+<mapper namespace="com.example.backendexample.task.infrastructure.persistence.mapper.TaskMapper">
 
     <!-- 将任务表的主键和标题映射到持久化对象。 -->
-    <resultMap id="taskRow" type="com.example.backendexample.task.infrastructure.TaskRow">
+    <resultMap id="taskRow" type="com.example.backendexample.task.infrastructure.persistence.entity.TaskRow">
         <id column="id" property="id"/>
         <result column="title" property="title"/>
     </resultMap>
 
     <!--
         创建任务（POST /tasks）。
-        task.id 是应用生成的 UUID，task.title 已通过领域校验。
+        task.id 是领域模型生成的 UUID，task.title 已通过领域校验。
         返回受影响的行数，成功时写入一行。
     -->
     <insert id="insertTask">

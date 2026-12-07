@@ -11,10 +11,14 @@
 ## DDD 领域模型
 
 - 先根据业务能力划分模块，统一代码、接口和设计文档中的业务术语。模块内按职责组织 `interfaces`、`application`、`domain` 和 `infrastructure` 包，按用例需要创建。
+- 层内继续按文件职责分包。HTTP 下分 `controller`、`request`、`response`、`converter`。应用层分 `service`、`command`、`query`、`result`、`converter`。模型和服务分别放入各自的包。
+- 领域模型下分 `aggregate`、`valueobject`，随用例需要再加入 `entity`。领域服务、仓储契约和领域异常分别放在 `domain/service`、`domain/repository`、`domain/exception`。
+- 持久化层按 `entity`、`mapper`、`converter`、`repository` 分包。建表脚本放在 `src/main/resources/db/schema`，测试按业务模块和被测职责组织。
 - `interfaces` 负责 HTTP 协议、参数校验和 DTO 转换。Controller 调用应用层。
 - `application` 按用例编排领域行为、仓储和事务。业务不变量由领域模型维护。
 - `domain` 用实体和值对象承载行为与约束。需要统一维护一致性时，由聚合根管理状态变更。领域类保持普通 Java 类型，避免依赖 Web、Spring、MyBatis-Plus 或数据库结构。
 - `infrastructure` 实现领域仓储接口，包含 Mapper、持久化对象及其转换。API DTO、领域对象和持久化对象分别服务各自边界。
+- 在所属边界显式转换模型。接口层转换 HTTP DTO 与应用命令、查询或结果，应用层将领域对象转换为用例结果，仓储实现负责领域对象和持久化对象的双向转换。恢复已有聚合时保留原有标识。
 - 修改领域行为时，用单元测试覆盖业务不变量、合法状态变化和拒绝条件。
 
 ## 项目专属约定
