@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: backend-example
+  datasource:
+    url: "${DB_URL}"
+    username: "${DB_USERNAME}"
+    password: "${DB_PASSWORD}"
+mybatis-plus:
+  mapper-locations: "classpath*:/mapper/**/*.xml"
+---
+spring:
+  config:
+    activate:
+      on-profile: "!local & !test"
+    import: "zookeeper:${ZOOKEEPER_CONNECT_STRING:127.0.0.1:2181}"

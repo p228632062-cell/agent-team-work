@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: "jdbc:h2:mem:scaffold_health"
+    username: sa
+    password: ""
+  cloud:
+    zookeeper:
+      enabled: false
+      config:
+        enabled: false

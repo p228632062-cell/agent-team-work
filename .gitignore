@@ -15,9 +15,10 @@
 build/
 dist/
 bin/
+/examples/backend/target/
 
 # Main binary (all variations)
-main
+/main
 /resource-meter
 /resource-meter-api
 /resource-meter_api

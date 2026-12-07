@@ -13,7 +13,7 @@
 
 **AI-Native + 软件工程标准 = 可持续、高质量的工程开发**
 
-> 本指南是 [agent-team-archetype](../../) 仓库的方法论专著——该仓库是 AI-Native **原型模板（archetype）**，采用「主项目方法论 + `examples/backend` 范例」双层结构。指南内容随仓库 [`CHANGELOG.md`](../../CHANGELOG.md) 演进持续迭代，同步机制见文末。
+> 本指南介绍 agent-team-work 的 AI-Native 开发方法。使用 Java 脚手架创建服务的操作见 [GUIDE.md](../../GUIDE.md)。
 
 ### 评判标准的转变
 
@@ -1141,31 +1141,11 @@ A: 统计上看，测试环境验证（Stage 3→4）是问题高发区：配置
 6. **UAT 验证**：人工验收
 7. **部署到生产环境**：Helm upgrade + 灰度
 
-### 12.2 Docker Compose 本地环境
+### 12.2 Java 服务本地环境
 
-🔧 **TODO**: 待补充
-
-**本地开发环境**：
-
-```yaml
-# docker-compose.yml
-services:
-  app:
-    build: .
-    ports:
-      - "8080:8080"
-  db:
-    image: postgres:14
-    environment:
-      POSTGRES_DB: testdb
-  redis:
-    image: redis:7
-```
-
-**用途**：
-- 本地自测
-- SIT 测试环境
-- 快速迭代验证
+生成项目使用 Maven、MySQL 和 ZooKeeper。执行 `mvn test` 可以运行使用 H2 的冒烟测试。
+需要验证 MySQL 方言或 ZooKeeper 配置导入时，准备独立实例并显式配置地址。
+本地启动命令见 [操作手册](../../GUIDE.md#启动服务)。
 
 ### 12.3 Helm Charts 发布
 
@@ -1225,15 +1205,7 @@ A: 复制本项目（agent-team-archetype）作为模板：1) 保留 `.claude/sk
 
 ### 13.1 AI-Native 开发环境准备
 
-🔧 **TODO**: 待补充
-
-**环境准备清单**：
-- [ ] 安装 Claude Code CLI
-- [ ] 配置 Agent 技能（/arch, /pm, /dev, /qa, /devops）
-- [ ] 配置 Git worktree 支持
-- [ ] 配置 Docker Compose 本地环境
-- [ ] 配置 Helm Charts 发布环境
-- [ ] 配置 CI/CD pipeline
+准备 Python 3.10+、Git、tar、Java 17 和 Maven。用 Codex 打开生成项目的根目录，从 `AGENTS.md` 读取团队规范，按任务使用 `$arch`、`$pm`、`$dev` 和 `$qa`。
 
 ### 13.2 Agent 技能定义与配置
 
@@ -1251,29 +1223,14 @@ A: 复制本项目（agent-team-archetype）作为模板：1) 保留 `.claude/sk
 
 ### 13.3 项目模板创建
 
-🔧 **TODO**: 待补充
+从脚手架仓库根目录运行以下命令：
 
-**项目模板结构**：
+```bash
+python3 scripts/new_spring_boot.py task-service --group com.example --output ../task-service
+```
 
-```
-project-template/
-├── docs/
-│   ├── design/          # 设计文档
-│   └── scrum/           # Scrum 文档
-├── internal/
-│   ├── handler/         # HTTP handlers
-│   ├── logic/           # Business logic
-│   ├── dao/             # Data access interfaces
-│   └── model/           # Data models
-├── tests/
-│   ├── api/             # API tests
-│   ├── sit/             # SIT tests
-│   └── uat/             # UAT tests
-├── deploy/
-│   ├── docker/          # Docker Compose
-│   └── k8s/             # Helm Charts
-└── CLAUDE.md            # Project instructions
-```
+生成项目以 Maven 的 `src/main/java`、`src/main/resources` 和 `src/test` 作为工程入口。
+创建业务模块时按需加入 `interfaces`、`application`、`domain` 和 `infrastructure` 包。项目规则集中在 `AGENTS.md`。
 
 ### 13.4 团队协作规范建立
 
@@ -1353,21 +1310,9 @@ project-template/
 
 ## Chapter 15: 实施案例与最佳实践
 
-### 15.1 仓库结构：archetype 双层模板
+### 15.1 脚手架与业务项目
 
-> 本仓库（agent-team-archetype）本身就是一个 **AI-Native 原型模板**，可直接复制作为新项目脚手架。它采用「**主项目方法论 + `examples/backend` 范例**」双层结构——方法论与业务实现物理隔离，使主项目保持纯净、可复用。
-
-| 层 | 位置 | 内容 | 可直接复用 |
-|----|------|------|-----------|
-| **主项目（方法论）** | `/`（根目录） | 方法论专著（本指南）、`GUIDE.md`/`AGENTS.md`/`CLAUDE.md`、agent skills（`.claude/skills/` + `.codex/skills/`，10 角色）、`CHANGELOG.md` | ✅ 直接复制，不含业务实现 |
-| **后端范例** | `examples/backend/` | 独立 Go module（`example-service`，go-zero + GORM + PostgreSQL），完整分层架构（Handler→Logic→DAO→Model）、DAO 接口抽象、配置/部署模板、5 层测试骨架 | 📋 作为范例参考，按需具体化 |
-
-**默认判断（重要）**：
-- 业务代码改动**一律在 `examples/backend/` 内**进行；主项目根目录不新增业务实现。
-- 除非明确要求，**不要把仓库补全成具体业务系统**——优先保持"模板/原型"属性。
-- 复制为新项目时：保留 `.claude/skills/` 结构 → 替换业务相关模板/配置 → 在 `examples/backend/` 落地真实实现。
-
-> `examples/backend/` 中的设计文档（`docs/design/`）、Scrum 工件（`docs/scrum/`）与测试（`tests/`，含 `@trace` 标注实例化）是方法论的**一次实例化样本**，不是方法论源头；方法论源头在主项目 skills 与本指南。
+维护脚手架时修改生成器、规范模板和技能。生成的新服务拥有独立的 Git 仓库，在其中维护业务代码、设计和验收。默认技术栈是 Spring Boot、MyBatis-Plus、MySQL 和 ZooKeeper，应用配置使用 `.yml`。
 
 ### 15.2 成功经验总结
 
@@ -1406,7 +1351,7 @@ project-template/
 1. 采用分级测试策略（Chapter 6）：UT 随代码写，API 测试随接口写，SIT/UAT 在本地验证通过后再提测
 2. 在 Story 验收标准中用 `[UT]`/`[API]`/`[SIT]` 标签明确测试要求（参见 PM Skill 的 AC 测试分层策略）
 3. 使用 `/qa` skill 基于验收标准自动生成测试计划
-4. 本地验证门禁：`make test` + `pytest tests/api/` 全部通过后才推送代码
+4. 本地验证门禁：`mvn verify` 和项目配置的接口测试全部通过后再推送代码
 
 #### 陷阱 3: 三域不一致
 
@@ -1797,9 +1742,9 @@ Content-Type: application/json
 - GitLab CI/CD: 持续集成
 
 **测试工具**：
-- Go testing: 单元测试
-- Pytest: 集成测试
-- Postman: API 测试
+- JUnit: 领域和应用层单元测试
+- MockMvc: HTTP 接口测试
+- 独立 MySQL 和 ZooKeeper 实例: 集成测试
 
 **文档工具**：
 - Markdown: 文档编写
@@ -1811,8 +1756,6 @@ Content-Type: application/json
 - [CLAUDE.md](../../CLAUDE.md) - 项目指导文档
 - [GUIDE.md](../../GUIDE.md) - 工程实践指南
 - [AGENTS.md](../../AGENTS.md) - 仓库工作指南
-- [CHANGELOG.md](../../CHANGELOG.md) - 项目变更日志
-- [examples/backend/docs/design/](../../examples/backend/docs/design/) - 范例架构设计文档
 - [.claude/skills/qa/references/test_traceability.md](../../.claude/skills/qa/references/test_traceability.md) - 测试可追溯性方法论
 
 **外部文档**：
@@ -1835,7 +1778,7 @@ Content-Type: application/json
 
 ### 🔗 与项目 CHANGELOG 的同步关系
 
-本指南是仓库的方法论专著，**不独立发版**，而是随仓库 [`CHANGELOG.md`](../../CHANGELOG.md) 的项目版本演进同步迭代。两套版本号的对应关系如下：
+本指南是仓库的方法论专著，**不独立发版**，而是随脚手架源仓库 `CHANGELOG.md` 的项目版本同步迭代。两套版本号的对应关系如下：
 
 | 指南版本 | 触发的项目版本 | 同步内容 |
 |---------|--------------|---------|
