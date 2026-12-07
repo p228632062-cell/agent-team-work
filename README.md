@@ -27,7 +27,11 @@ mvn test
 | [templates/spring_boot/AGENTS.md](templates/spring_boot/AGENTS.md) | Java 服务和 DDD 规范 |
 | [examples/backend/](examples/backend/) | 可运行的 Java 任务服务，展示 DDD 分层和 MyBatis-Plus 持久化 |
 | `.codex/skills/`、`.claude/skills/` | 架构、项目管理、开发、QA、发布和巡检技能 |
-| [GUIDE.md](GUIDE.md) | 生成项目、配置服务和完成首个 Story |
+| [GUIDE.md](GUIDE.md) | 创建和运行项目、AI 角色、Story 开发、测试、评审、发布与巡检 |
 | [方法论手册](docs/guides/ai_native_development_guide_book.md) | 设计驱动、测试分层、协作和交付方法 |
 
 在 Codex 桌面端打开**生成项目的根目录**，或从该目录执行 `codex`。先用 `$arch` 定义首个用例，再用 `$pm` 拆 Story、`$dev` 实现和验证。
+
+完整的技能调用、输入和交付物见 [AI 团队角色与调用](GUIDE.md#ai-团队角色与调用)。
+日常开发可从 [第一个 Story](GUIDE.md#开发第一个-story) 开始，提交前查阅
+[QA 分层验证](GUIDE.md#qa-分层验证与追溯) 和 [一致性检查](GUIDE.md#一致性检查与代码评审)。

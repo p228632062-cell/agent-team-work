@@ -247,7 +247,10 @@ mvn -s "$maven_settings" spring-boot:run
 业务术语见 [GLOSSARY.md](GLOSSARY.md)。
 
 从项目根目录打开 Codex，用 `$arch` 定义首个用例、`$pm` 整理验收标准、
-`$dev` 实现。项目命令见 [AGENTS.md](AGENTS.md)，协作流程见 [GUIDE.md](GUIDE.md)。
+`$dev` 实现。项目规范见 [AGENTS.md](AGENTS.md)。详细使用步骤见
+[AI 团队角色与调用](GUIDE.md#ai-团队角色与调用)、
+[QA 分层验证](GUIDE.md#qa-分层验证与追溯) 和
+[发布、回滚与巡检](GUIDE.md#发布回滚与巡检)。
 """, encoding="utf-8")
 
 
