@@ -8,6 +8,18 @@
 - 默认从 ZooKeeper 加载共享配置。使用 `ZOOKEEPER_CONNECT_STRING` 指定地址。本地直连使用 `local` profile 和 `DB_URL`、`DB_USERNAME`、`DB_PASSWORD`。
 - 示例接口和健康端点使用 `test` profile 和 H2 内存数据库。涉及 MySQL 方言、索引或事务行为的用例使用独立的 MySQL 测试库。
 
+### Java 可读性与维护性
+
+- 类型用 `UpperCamelCase`，方法、参数和字段用 `lowerCamelCase`，常量用 `UPPER_SNAKE_CASE`。每个源文件一个顶层类型，文件名与类型同名。使用显式 import，为分支和循环保留大括号。沿用项目的四空格缩进。 [Google Java Style Guide](https://google.github.io/styleguide/javaguide.html)
+- 方法名用动词表达意图，布尔名能读成判断条件。优先用早返回处理非法输入和缺失结果。使用能体现业务含义的参数类型，避免用布尔开关让同一个方法承担不同用例。
+- 返回空集合表达无元素。查询可能缺失时，用 `Optional` 表达返回契约，避免将它用作实体字段或入参。捕获异常时明确处理、转换或继续抛出，转换时保留原因。公开契约在语义不明显时用 Javadoc 写清边界和失败条件。
+
+### Spring、配置与持久化
+
+- 对必需依赖使用构造器注入，依赖字段优先声明为 `final`。涉及多个写操作的事务放在应用用例入口，核对回滚规则，并通过 Spring 代理调用该入口。默认代理模式下，同类内部直接调用不会触发被调用方法上的事务。 [Spring 事务代理说明](https://docs.spring.io/spring/reference/7.0/data-access/transaction/declarative/first-example.html)
+- 多项相关配置使用 `@ConfigurationProperties` 绑定为有类型的配置对象，校验必填值和范围。记录配置键、默认值和环境覆盖方式，配置变更时核对 ZooKeeper、环境变量和本地 profile 的实际取值。 [Spring Boot 3.5 外部化配置](https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html)
+- Mapper XML 用 `#{...}` 绑定数据值，并显式列出所需字段。动态列名或排序方向通过代码中的枚举或固定映射选取，禁止将前端字段、排序表达式或 SQL 片段直接传入 `${...}`。对更新和删除明确限定范围，并在用例依赖写入结果时检查受影响行数。 [MyBatis Mapper XML](https://mybatis.org/mybatis-3/sqlmap-xml.html) · [MyBatis-Plus SQL 安全说明](https://baomidou.com/en/reference/about-cve/)
+
 ## DDD 领域模型
 
 - 先根据业务能力划分模块，统一代码、接口和设计文档中的业务术语。模块内按职责组织 `interfaces`、`application`、`domain` 和 `infrastructure` 包，按用例需要创建。

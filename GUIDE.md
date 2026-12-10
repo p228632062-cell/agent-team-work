@@ -202,6 +202,14 @@ codex
 
 ## 维护项目规范
 
-脚手架在生成时将团队通用规范和 Java 服务规范合成项目根目录的 `AGENTS.md`。需要新增共享规则时，更新脚手架下的 `templates/common/AGENTS.md` 或 `templates/spring_boot/AGENTS.md`。已生成项目通过审查差异后单独同步，保留自己的业务边界和例外约定。
+脚手架在生成时将团队通用规范和 Java 服务规范合成项目根目录的 `AGENTS.md`。需要新增共享规则时，更新脚手架下的 `templates/common/AGENTS.md` 或 `templates/spring_boot/AGENTS.md`。已有项目可从脚手架仓库根目录同步共享章节。先预览差异，确认后再应用：
+
+```bash
+python3 scripts/sync_standards.py --project ../task-service
+python3 scripts/sync_standards.py --project ../task-service --apply
+git -C ../task-service diff -- AGENTS.md
+```
+
+同步会更新团队通用规范、Java 服务规范与 DDD 领域模型三个章节，并保留「项目专属约定」及共享章节之外的内容。若共享章节内有项目专用规则，请根据预览先将其移入「项目专属约定」。早期项目或已重排标题的项目可对照模板手动合并。
 
 设计、Story 拆分、测试分层和团队协作的详细背景见 [AI-Native 开发方法论](docs/guides/ai_native_development_guide_book.md)。
