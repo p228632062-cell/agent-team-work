@@ -23,6 +23,20 @@
 - 多项相关配置使用 `@ConfigurationProperties` 绑定为有类型的配置对象，校验必填值和范围。记录配置键、默认值和环境覆盖方式，配置变更时核对 ZooKeeper、环境变量和本地 profile 的实际取值。 [Spring Boot 3.5 外部化配置](https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html)
 - Mapper XML 用 `#{...}` 绑定数据值，并显式列出所需字段。动态列名或排序方向通过代码中的枚举或固定映射选取，禁止将前端字段、排序表达式或 SQL 片段直接传入 `${...}`。对更新和删除明确限定范围，并在用例依赖写入结果时检查受影响行数。 [MyBatis Mapper XML](https://mybatis.org/mybatis-3/sqlmap-xml.html) · [MyBatis-Plus SQL 安全说明](https://baomidou.com/en/reference/about-cve/)
 
+### 共享组件与配置
+
+- 在应用根包下使用 `common` 放跨领域的技术组件，按用途创建子包。例如 `common/security` 放通用认证和鉴权基础设施，`common/config/zookeeper` 放配置中心接入，`common/config/dubbo` 放 RPC 接入，`common/config/mysql` 放数据源和连接池接入，`common/enums` 放跨模块共用的技术枚举。每个职责独立成文件，按实际接入的能力建包。
+- 通用鉴权组件负责身份提取、凭据验证和认证上下文，记录所有权、审批资格等业务权限由所属领域的用例或策略判断。共享技术包不得依赖具体领域模块。
+- 应用启动配置放在 `src/main/resources/application*.yml`。新增独立配置文件时声明加载方式，标明配置前缀、默认值和必填项。ZooKeeper 配置中心与 Dubbo 注册中心分别管理用途及配置键。MySQL 数据源连接属于共享技术配置，表结构、Mapper XML 和持久化映射归所属领域。
+- 枚举由能定义其语义的模块维护。任务状态、订单状态等业务枚举放在各自领域模型中。枚举值一旦用于数据库或外部接口，使用显式稳定编码，并评估新增、废弃和值迁移的兼容性。
+
+### 单体模块边界与 Dubbo 拆分
+
+- 当前以单体应用构建和部署。模块间通过提供方公开的应用接口及契约 DTO 进行本地调用。调用方通过自己的接口或适配器封装需要替换的跨模块依赖。禁止直接依赖其他模块的内部服务实现、领域实体、仓储、Mapper、表行对象或数据库表。
+- 标记各模块的数据所有权。变更数据通过所属模块的应用接口完成。新增跨模块流程时记录事务边界和一致性要求，拆分前评估失败、并发与重复请求的处理方式。
+- 拆分服务时，用 Dubbo 服务接口和 DTO 作为可独立版本化的跨进程契约。提供方适配器调用本领域用例，消费方在基础设施适配器访问远程服务，避免向调用方暴露内部领域模型。按接口定义错误、超时和幂等语义，重试策略依据操作是否可安全重复确定。 [Apache Dubbo 服务发现](https://dubbo.apache.org/en/overview/what/core-features/service-discovery/)
+- 引入远程调用的 Story 应明确服务边界、契约版本、注册配置、降级行为和联调验证。业务层依赖已定义的端口或用例接口，Dubbo 注解、序列化和注册配置集中在接入层。
+
 ## DDD 领域模型
 
 - 先根据业务能力划分模块，统一代码、接口和设计文档中的业务术语。模块内按职责组织 `interfaces`、`application`、`domain` 和 `infrastructure` 包，按用例需要创建。
