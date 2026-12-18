@@ -8,6 +8,12 @@
 - 默认从 ZooKeeper 加载共享配置。使用 `ZOOKEEPER_CONNECT_STRING` 指定地址。本地直连使用 `local` profile 和 `DB_URL`、`DB_USERNAME`、`DB_PASSWORD`。
 - 示例接口和健康端点使用 `test` profile 和 H2 内存数据库。涉及 MySQL 方言、索引或事务行为的用例使用独立的 MySQL 测试库。
 
+### 枚举和常量目录及命名
+
+- 领域枚举统一放在 `<模块>/domain/enums/`，独立顶层类名以 `Enum` 结尾，例如 `TaskStatusEnum.java`。领域常量放在 `<模块>/domain/constants/`，管理类名以单数 `Constant` 结尾，例如 `TaskTitleConstant.java`。禁止在实体、服务、控制器中嵌套定义业务枚举。
+- 层内专用类型放在所属层的 `enums/` 或 `constants/`。跨领域通用技术定义分别使用 `common/enums/` 和 `common/constants/`。常量类使用 `final`、私有构造方法，常量使用 `public static final` 和 `UPPER_SNAKE_CASE`，集合必须不可变。相同数值但含义不同的限制单独命名。
+- 重构时检查嵌套类引用、配置绑定、序列化、Mapper 类型路径与测试，保留已发布编码。
+
 ### Java 可读性与维护性
 
 - 类型用 `UpperCamelCase`，方法、参数和字段用 `lowerCamelCase`，常量用 `UPPER_SNAKE_CASE`。每个源文件一个顶层类型，文件名与类型同名。使用显式 import，为分支和循环保留大括号。沿用项目的四空格缩进。 [Google Java Style Guide](https://google.github.io/styleguide/javaguide.html)

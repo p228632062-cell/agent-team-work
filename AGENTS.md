@@ -11,6 +11,8 @@
 
 ## 生成项目的约定
 
+- 示例与生成项目按模块使用 `enums/` 和 `constants/`，枚举类名以 `Enum` 结尾，常量管理类名以 `Constant` 结尾。具体约定以 [团队模板](templates/common/AGENTS.md) 和 [Java 模板](templates/spring_boot/AGENTS.md) 为准。
+
 - Java 17、Maven、Spring Boot、MyBatis-Plus、MySQL 和 ZooKeeper。Java 源码在 `src/main/java`，JUnit 测试在 `src/test/java`，应用配置采用 `.yml`。
 - 按业务能力划分模块。领域模型维护业务不变量，应用层编排用例，接口层处理协议，基础设施层实现仓储。
 - 在生成项目根目录运行 `mvn test` 或 `mvn verify`。团队有 Maven 配置时，使用 `mvn -s <settings.xml路径> <目标>`。
